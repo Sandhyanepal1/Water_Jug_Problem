@@ -1,0 +1,4 @@
+                           Theory: Water Jug Problem
+The Water Jug Problem is a classical Artificial Intelligence problem used to demonstrate state-space search and the Breadth-First Search (BFS) algorithm.
+It involves two jugs of different capacities and aims to measure a specific amount of water using operations such as filling, emptying, and pouring water between jugs.
+Each state represents the amount of water in both jugs. BFS explores possible states until the target amount is achieved.
