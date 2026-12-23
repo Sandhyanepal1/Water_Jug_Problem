@@ -1,0 +1,126 @@
+# Water Jug Problem
+from collections import deque
+
+# Step 1: Define all possible operations
+def apply_rules(x, y, cap_j1=4, cap_j2=3):
+    transitions = []
+
+    if x < cap_j1:
+        transitions.append(((cap_j1, y), "R1", "Fill J1", None))
+
+    if y < cap_j2:
+        transitions.append(((x, cap_j2), "R2", "Fill J2", None))
+
+    if x > 0:
+        transitions.append(((0, y), "R3", "Empty J1", None))
+
+    if y > 0:
+        transitions.append(((x, 0), "R4", "Empty J2", None))
+
+    if x + y >= cap_j2 and x > 0:
+        t = cap_j2 - y
+        transitions.append(((x-t, cap_j2), "R5",
+                            f"Pour J1 -> J2 until full (t={t}L)", t))
+
+    if x + y >= cap_j1 and y > 0:
+        t = cap_j1 - x
+        transitions.append(((cap_j1, y-t), "R6",
+                            f"Pour J2 -> J1 until full (t={t}L)", t))
+
+    if x + y <= cap_j2 and x > 0:
+        t = x
+        transitions.append(((0, y+t), "R7",
+                            f"Pour all J1 -> J2 (t={t}L)", t))
+
+    if x + y <= cap_j1 and y > 0:
+        t = y
+        transitions.append(((x+t, 0), "R8",
+                            f"Pour all J2 -> J1 (t={t}L)", t))
+
+    return transitions
+
+
+# Step 2: Solve using BFS
+def solve_water_jug(target, cap_j1=4, cap_j2=3):
+    start = (0, 0)
+
+    queue = deque([
+        (0, 0, [(start, "START", "Initial state (empty jugs)")])
+    ])
+
+    visited = {start}
+
+    while queue:
+        x, y, trace = queue.popleft()
+
+        if x == target or y == target:
+            return trace
+
+        for (nx, ny), rule, action, _ in apply_rules(
+            x, y, cap_j1, cap_j2
+        ):
+            if (nx, ny) not in visited:
+                visited.add((nx, ny))
+                queue.append((
+                    nx, ny,
+                    trace + [((nx, ny), rule, action)]
+                ))
+
+    return None
+
+
+# Step 3: Display the solution
+def print_solution(trace, target, cap_j1, cap_j2):
+    width = 65
+
+    print("=" * width)
+    print(f"WATER JUG SOLVER | J1: {cap_j1}L | "
+          f"J2: {cap_j2}L | Target: {target}L")
+    print("=" * width)
+
+    print(f"{'STEP':<6} {'STATE (x,y)':<15} {'RULE':<7} ACTION")
+    print("-" * width)
+
+    for step, ((x, y), rule, action) in enumerate(trace):
+        is_goal = step > 0 and (x == target or y == target)
+        badge = " [GOAL]" if is_goal else ""
+
+        print(f"{step:<6} {str((x,y)):<15} "
+              f"{rule:<7} {action}{badge}")
+
+    print("-" * width)
+    print(f"Total steps: {len(trace)-1}")
+    print(f"Final state: {trace[-1][0]}")
+    print("=" * width)
+
+
+# Step 4: Main program
+if __name__ == "__main__":
+
+    cap_j1 = 4
+    cap_j2 = 3
+    target = 2
+
+    solution = solve_water_jug(
+        target, cap_j1, cap_j2
+    )
+    if solution:
+        print_solution(solution, target, cap_j1, cap_j2)
+    else:
+        print("No solution found.")
+
+#OUTPUT
+=================================================================
+WATER JUG SOLVER | J1: 4L | J2: 3L | Target: 2L
+=================================================================
+STEP   STATE (x,y)     RULE    ACTION
+-----------------------------------------------------------------
+0      (0, 0)          START   Initial state (empty jugs)
+1      (0, 3)          R2      Fill J2
+2      (3, 0)          R8      Pour all J2 -> J1 (t=3L)
+3      (3, 3)          R2      Fill J2
+4      (4, 2)          R6      Pour J2 -> J1 until full (t=1L) [GOAL]
+-----------------------------------------------------------------
+Total steps: 4
+Final state: (4, 2)
+=================================================================
